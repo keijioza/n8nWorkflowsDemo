@@ -1,0 +1,381 @@
+{
+  "name": "Daily Investment News Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 6 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "news-schedule",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Read multiple feeds",
+        "options": {}
+      },
+      "id": "news-rss",
+      "name": "Read Market Feeds",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        260,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "url": "YOUR_API_URL",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "news-api",
+      "name": "Fetch News API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        260,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append"
+      },
+      "id": "news-merge",
+      "name": "Merge News Sources",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 1,
+      "position": [
+        520,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize Articles\n// Replace demo logic/configuration before activation.\nreturn $input.all();"
+      },
+      "id": "news-normalize",
+      "name": "Normalize Articles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Match Watchlist\n// Replace demo logic/configuration before activation.\nreturn $input.all();"
+      },
+      "id": "news-watchlist",
+      "name": "Match Watchlist",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "url": "YOUR_OPENAI_COMPATIBLE_API_URL",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "news-material",
+      "name": "Classify Materiality",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1300,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.valid ?? $json.material ?? $json.breached ?? $json.qualified }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "news-decision",
+      "name": "Material?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "No operation",
+        "options": {}
+      },
+      "id": "news-ignore",
+      "name": "Ignore Noise",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1820,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "url": "YOUR_OPENAI_COMPATIBLE_API_URL",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "news-summary",
+      "name": "Summarize Developments",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1820,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build Daily Digest\n// Replace demo logic/configuration before activation.\nreturn $input.all();"
+      },
+      "id": "news-digest",
+      "name": "Build Daily Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Send message",
+        "options": {}
+      },
+      "id": "news-slack",
+      "name": "Post to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [
+        2340,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Send email",
+        "options": {}
+      },
+      "id": "news-gmail",
+      "name": "Email Analysts",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 1,
+      "position": [
+        2340,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Create page",
+        "options": {}
+      },
+      "id": "news-notion",
+      "name": "Create Digest Page",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 1,
+      "position": [
+        2340,
+        260
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Market Feeds",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch News API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Market Feeds": {
+      "main": [
+        [
+          {
+            "node": "Merge News Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch News API": {
+      "main": [
+        [
+          {
+            "node": "Merge News Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge News Sources": {
+      "main": [
+        [
+          {
+            "node": "Normalize Articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Articles": {
+      "main": [
+        [
+          {
+            "node": "Match Watchlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match Watchlist": {
+      "main": [
+        [
+          {
+            "node": "Classify Materiality",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Materiality": {
+      "main": [
+        [
+          {
+            "node": "Material?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Material?": {
+      "main": [
+        [
+          {
+            "node": "Summarize Developments",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ignore Noise",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize Developments": {
+      "main": [
+        [
+          {
+            "node": "Build Daily Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Daily Digest": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Analysts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create Digest Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Manila"
+  },
+  "versionId": "00000000-0000-4000-8000-news00000000",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "description": "Configure credentials and all YOUR_* placeholders after import."
+  },
+  "pinData": {},
+  "tags": []
+}

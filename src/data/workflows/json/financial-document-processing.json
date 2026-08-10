@@ -1,0 +1,297 @@
+{
+  "name": "Financial Document Processing",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "Message received",
+        "options": {}
+      },
+      "id": "documents-gmailTrigger",
+      "name": "New Financial Document",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Get attachment",
+        "options": {}
+      },
+      "id": "documents-download",
+      "name": "Download Attachment",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 1,
+      "position": [
+        270,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Extract From File",
+        "options": {}
+      },
+      "id": "documents-extract",
+      "name": "Extract Document Text",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        540,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "url": "YOUR_OPENAI_COMPATIBLE_API_URL",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "documents-ai",
+      "name": "Extract Structured Fields",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        810,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize Fields\n// Replace demo logic/configuration before activation.\nreturn $input.all();"
+      },
+      "id": "documents-normalize",
+      "name": "Normalize Fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Apply Validation Rules\n// Replace demo logic/configuration before activation.\nreturn $input.all();"
+      },
+      "id": "documents-validate",
+      "name": "Apply Validation Rules",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1350,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.valid ?? $json.material ?? $json.breached ?? $json.qualified }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "documents-valid",
+      "name": "Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1620,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Append row",
+        "options": {}
+      },
+      "id": "documents-exception",
+      "name": "Add Exception Queue",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        1890,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Send message",
+        "options": {}
+      },
+      "id": "documents-notify",
+      "name": "Notify AP Reviewer",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Create record",
+        "options": {}
+      },
+      "id": "documents-store",
+      "name": "Store Financial Record",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 1,
+      "position": [
+        1890,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Move file",
+        "options": {}
+      },
+      "id": "documents-archive",
+      "name": "Archive Processed File",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        60
+      ]
+    }
+  ],
+  "connections": {
+    "New Financial Document": {
+      "main": [
+        [
+          {
+            "node": "Download Attachment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Attachment": {
+      "main": [
+        [
+          {
+            "node": "Extract Document Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Document Text": {
+      "main": [
+        [
+          {
+            "node": "Extract Structured Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Structured Fields": {
+      "main": [
+        [
+          {
+            "node": "Normalize Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Fields": {
+      "main": [
+        [
+          {
+            "node": "Apply Validation Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Validation Rules": {
+      "main": [
+        [
+          {
+            "node": "Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "node": "Store Financial Record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add Exception Queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Exception Queue": {
+      "main": [
+        [
+          {
+            "node": "Notify AP Reviewer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Financial Record": {
+      "main": [
+        [
+          {
+            "node": "Archive Processed File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Manila"
+  },
+  "versionId": "00000000-0000-4000-8000-documents000",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "description": "Configure credentials and all YOUR_* placeholders after import."
+  },
+  "pinData": {},
+  "tags": []
+}

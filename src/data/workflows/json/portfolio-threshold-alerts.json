@@ -1,0 +1,514 @@
+{
+  "name": "Portfolio Threshold Alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "portfolio-schedule",
+      "name": "Every 15 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "url": "YOUR_API_URL",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "portfolio-portfolio",
+      "name": "Fetch Portfolio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        270,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "url": "YOUR_API_URL",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "portfolio-prices",
+      "name": "Fetch Market Prices",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        270,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize Holdings\n// Replace demo logic/configuration before activation.\nreturn $input.all();"
+      },
+      "id": "portfolio-normalize",
+      "name": "Normalize Holdings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Calculate Metrics\n// Replace demo logic/configuration before activation.\nreturn $input.all();"
+      },
+      "id": "portfolio-metrics",
+      "name": "Calculate Metrics",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        810,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.thresholdType }}",
+                    "rightValue": "position",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.thresholdType }}",
+                    "rightValue": "sector",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.thresholdType }}",
+                    "rightValue": "move",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "portfolio-switch",
+      "name": "Threshold Type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Position Exposure\n// Replace demo logic/configuration before activation.\nreturn $input.all();"
+      },
+      "id": "portfolio-position",
+      "name": "Position Exposure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1350,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Sector Exposure\n// Replace demo logic/configuration before activation.\nreturn $input.all();"
+      },
+      "id": "portfolio-sector",
+      "name": "Sector Exposure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1350,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Daily Move\n// Replace demo logic/configuration before activation.\nreturn $input.all();"
+      },
+      "id": "portfolio-move",
+      "name": "Daily Move",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1350,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.valid ?? $json.material ?? $json.breached ?? $json.qualified }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "portfolio-posIf",
+      "name": "Position Breach?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1620,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.valid ?? $json.material ?? $json.breached ?? $json.qualified }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "portfolio-sectorIf",
+      "name": "Sector Breach?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1620,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.valid ?? $json.material ?? $json.breached ?? $json.qualified }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "portfolio-moveIf",
+      "name": "Move Breach?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1620,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format Risk Alert\n// Replace demo logic/configuration before activation.\nreturn $input.all();"
+      },
+      "id": "portfolio-alert",
+      "name": "Format Risk Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1890,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Send alert",
+        "options": {}
+      },
+      "id": "portfolio-slack",
+      "name": "Post to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Send alert",
+        "options": {}
+      },
+      "id": "portfolio-teams",
+      "name": "Post to Teams",
+      "type": "n8n-nodes-base.microsoftTeams",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Optional email",
+        "options": {}
+      },
+      "id": "portfolio-gmail",
+      "name": "Email Risk Desk",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every 15 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Fetch Portfolio",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Market Prices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Portfolio": {
+      "main": [
+        [
+          {
+            "node": "Normalize Holdings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Market Prices": {
+      "main": [
+        [
+          {
+            "node": "Normalize Holdings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Holdings": {
+      "main": [
+        [
+          {
+            "node": "Calculate Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Metrics": {
+      "main": [
+        [
+          {
+            "node": "Threshold Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Threshold Type": {
+      "main": [
+        [
+          {
+            "node": "Position Exposure",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sector Exposure",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Daily Move",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Position Exposure": {
+      "main": [
+        [
+          {
+            "node": "Position Breach?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sector Exposure": {
+      "main": [
+        [
+          {
+            "node": "Sector Breach?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Move": {
+      "main": [
+        [
+          {
+            "node": "Move Breach?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Position Breach?": {
+      "main": [
+        [
+          {
+            "node": "Format Risk Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sector Breach?": {
+      "main": [
+        [
+          {
+            "node": "Format Risk Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Move Breach?": {
+      "main": [
+        [
+          {
+            "node": "Format Risk Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Risk Alert": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post to Teams",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Risk Desk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Manila"
+  },
+  "versionId": "00000000-0000-4000-8000-portfolio000",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "description": "Configure credentials and all YOUR_* placeholders after import."
+  },
+  "pinData": {},
+  "tags": []
+}

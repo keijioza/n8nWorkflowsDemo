@@ -1,0 +1,305 @@
+{
+  "name": "Investor Lead Qualification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "investor-lead",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "leads-webhook",
+      "name": "New Investor Contact",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Get contact",
+        "options": {}
+      },
+      "id": "leads-contact",
+      "name": "Get Contact",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [
+        270,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "url": "YOUR_API_URL",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "leads-enrich",
+      "name": "Enrich Company",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        540,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize Lead Profile\n// Replace demo logic/configuration before activation.\nreturn $input.all();"
+      },
+      "id": "leads-normalize",
+      "name": "Normalize Lead Profile",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        810,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "url": "YOUR_OPENAI_COMPATIBLE_API_URL",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "leads-classify",
+      "name": "Classify Investor Fit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1080,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Calculate Lead Score\n// Replace demo logic/configuration before activation.\nreturn $input.all();"
+      },
+      "id": "leads-score",
+      "name": "Calculate Lead Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1350,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.valid ?? $json.material ?? $json.breached ?? $json.qualified }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "leads-qualified",
+      "name": "Score ≥ 65?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1620,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Update contact",
+        "options": {}
+      },
+      "id": "leads-nurture",
+      "name": "Mark for Nurture",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [
+        1890,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Update contact",
+        "options": {}
+      },
+      "id": "leads-update",
+      "name": "Mark Qualified",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [
+        1890,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Create task",
+        "options": {}
+      },
+      "id": "leads-task",
+      "name": "Create Follow-up Task",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Send message",
+        "options": {}
+      },
+      "id": "leads-slack",
+      "name": "Notify IR Team",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [
+        2430,
+        60
+      ]
+    }
+  ],
+  "connections": {
+    "New Investor Contact": {
+      "main": [
+        [
+          {
+            "node": "Get Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Contact": {
+      "main": [
+        [
+          {
+            "node": "Enrich Company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Company": {
+      "main": [
+        [
+          {
+            "node": "Normalize Lead Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Lead Profile": {
+      "main": [
+        [
+          {
+            "node": "Classify Investor Fit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Investor Fit": {
+      "main": [
+        [
+          {
+            "node": "Calculate Lead Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Lead Score": {
+      "main": [
+        [
+          {
+            "node": "Score ≥ 65?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score ≥ 65?": {
+      "main": [
+        [
+          {
+            "node": "Mark Qualified",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark for Nurture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Qualified": {
+      "main": [
+        [
+          {
+            "node": "Create Follow-up Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Follow-up Task": {
+      "main": [
+        [
+          {
+            "node": "Notify IR Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Manila"
+  },
+  "versionId": "00000000-0000-4000-8000-leads0000000",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "description": "Configure credentials and all YOUR_* placeholders after import."
+  },
+  "pinData": {},
+  "tags": []
+}

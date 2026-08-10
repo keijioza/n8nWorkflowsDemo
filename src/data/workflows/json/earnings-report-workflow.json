@@ -1,0 +1,396 @@
+{
+  "name": "Earnings Report Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "File created",
+        "options": {}
+      },
+      "id": "earnings-driveTrigger",
+      "name": "New Filing Uploaded",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "url": "YOUR_API_URL",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "earnings-apiTrigger",
+      "name": "Filing API Check",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Download file",
+        "options": {}
+      },
+      "id": "earnings-download",
+      "name": "Download Filing",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 1,
+      "position": [
+        270,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Extract From File",
+        "options": {}
+      },
+      "id": "earnings-extract",
+      "name": "Extract PDF Text",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        540,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize Filing Text\n// Replace demo logic/configuration before activation.\nreturn $input.all();"
+      },
+      "id": "earnings-normalize",
+      "name": "Normalize Filing Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        810,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "url": "YOUR_OPENAI_COMPATIBLE_API_URL",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "earnings-aiExtract",
+      "name": "Extract Financials",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1080,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Validate Financial Fields\n// Replace demo logic/configuration before activation.\nreturn $input.all();"
+      },
+      "id": "earnings-validate",
+      "name": "Validate Financial Fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1350,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.valid ?? $json.material ?? $json.breached ?? $json.qualified }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "earnings-valid",
+      "name": "Required Fields Present?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1620,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Notify analyst",
+        "options": {}
+      },
+      "id": "earnings-review",
+      "name": "Manual Review Required",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [
+        1890,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Append row",
+        "options": {}
+      },
+      "id": "earnings-sheets",
+      "name": "Append Financial Results",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        1890,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Create record",
+        "options": {}
+      },
+      "id": "earnings-airtable",
+      "name": "Optional Record Store",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "url": "YOUR_OPENAI_COMPATIBLE_API_URL",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "earnings-analysis",
+      "name": "Analyze Earnings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2160,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build Analyst Brief\n// Replace demo logic/configuration before activation.\nreturn $input.all();"
+      },
+      "id": "earnings-brief",
+      "name": "Build Analyst Brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2430,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Send message",
+        "options": {}
+      },
+      "id": "earnings-slack",
+      "name": "Notify Analysts",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [
+        2700,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Send email",
+        "options": {}
+      },
+      "id": "earnings-gmail",
+      "name": "Email Brief",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 1,
+      "position": [
+        2700,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "New Filing Uploaded": {
+      "main": [
+        [
+          {
+            "node": "Download Filing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filing API Check": {
+      "main": [
+        [
+          {
+            "node": "Normalize Filing Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Filing": {
+      "main": [
+        [
+          {
+            "node": "Extract PDF Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract PDF Text": {
+      "main": [
+        [
+          {
+            "node": "Normalize Filing Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Filing Text": {
+      "main": [
+        [
+          {
+            "node": "Extract Financials",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Financials": {
+      "main": [
+        [
+          {
+            "node": "Validate Financial Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Financial Fields": {
+      "main": [
+        [
+          {
+            "node": "Required Fields Present?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Required Fields Present?": {
+      "main": [
+        [
+          {
+            "node": "Append Financial Results",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Manual Review Required",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Financial Results": {
+      "main": [
+        [
+          {
+            "node": "Analyze Earnings",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Optional Record Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Earnings": {
+      "main": [
+        [
+          {
+            "node": "Build Analyst Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Analyst Brief": {
+      "main": [
+        [
+          {
+            "node": "Notify Analysts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Manila"
+  },
+  "versionId": "00000000-0000-4000-8000-earnings0000",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "description": "Configure credentials and all YOUR_* placeholders after import."
+  },
+  "pinData": {},
+  "tags": []
+}

@@ -1,0 +1,4 @@
+export type NodeCategory='trigger'|'integration'|'transform'|'ai'|'condition'|'output'|'human';
+export interface WorkflowNode {id:string;label:string;provider:string;operation:string;category:NodeCategory;description:string;position:{x:number;y:number};inputExample?:unknown;outputExample?:unknown;configNotes?:string[];demoStatus?:string}
+export interface WorkflowEdge {id:string;source:string;target:string;sourceHandle?:string;label?:string;animated?:boolean}
+export interface WorkflowDefinition {id:string;slug:string;name:string;eyebrow:string;description:string;category:string;trigger:string;frequency:string;usesAI:boolean;integrations:string[];complexity:string;manualSteps:number;nodes:WorkflowNode[];edges:WorkflowEdge[];setupSteps:string[];humanReview:string;output:string;sampleInput:unknown;sampleOutput:unknown;jsonFile:string}
