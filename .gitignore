@@ -3,3 +3,6 @@ dist
 .DS_Store
 graphify-out
 coverage
+*.tsbuildinfo
+vite.config.js
+vite.config.d.ts
